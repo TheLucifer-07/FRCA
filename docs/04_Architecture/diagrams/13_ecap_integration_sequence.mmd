@@ -1,0 +1,20 @@
+sequenceDiagram
+    autonumber
+    participant WRK as Outbox Worker
+    participant DB as PostgreSQL
+    participant ADP as ECAPAdapter (Mock/CSV/Vendor)
+    participant ECAP as External ECAP System
+
+    WRK->>DB: Claim PENDING / due RETRY_SCHEDULED (SKIP LOCKED)
+    WRK->>ADP: submit_attendance_batch(idempotency_key, snapshot)
+    ADP->>ECAP: HTTPS POST / Batch Push
+    alt 200 ACCEPTED
+        ECAP-->>ADP: External Ref ID
+        WRK->>DB: Update outbox=CONFIRMED + log sync_attempts
+    else 503 / ConnectError
+        WRK->>DB: Set RETRY_SCHEDULED (exponential backoff + jitter)
+    else ReadTimeout (Lost Response)
+        WRK->>DB: Set UNKNOWN_OUTCOME + enqueue RECONCILE_ECAP (No blind retry!)
+    else 423 PERIOD_LOCKED
+        WRK->>DB: Set BLOCKED_ECAP_LOCK + alert HOD/ECAP Admin
+    end

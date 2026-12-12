@@ -1,0 +1,21 @@
+flowchart TB
+    subgraph Z1["Zone 1: Staff Browser Zone (Campus LAN / VPN)"]
+        STAFF["Staff Browsers (No Student Access)"]
+    end
+    subgraph Z2["Zone 2: Classroom Edge VLAN (Isolated, No Internet)"]
+        EDGE["Edge Nodes & Cameras\n(Per-Device HMAC + Replay Guard)"]
+    end
+    subgraph Z3["Zone 3: Campus App Host (Trust Boundary)"]
+        NGX["Nginx TLS Reverse Proxy"]
+        API["FastAPI RBAC + Scope Enforcement"]
+        PG[("PostgreSQL (scram-sha-256 + Audit Trigger)")]
+    end
+    subgraph Z4["Zone 4: External System Boundary"]
+        ECAP["ECAP ERP (Vaulted Service Creds)"]
+    end
+
+    STAFF -->|"HTTPS + HttpOnly JWT + CSRF/CORS"| NGX
+    EDGE -->|"HTTPS + X-Device-Signature (VLAN ACL)"| NGX
+    NGX --> API
+    API --> PG
+    API -->|"ECAPAdapter TLS / Batch"| ECAP

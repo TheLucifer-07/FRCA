@@ -1,0 +1,18 @@
+flowchart TB
+    LB["Nginx / HA Reverse Proxy"] --> API1["API Instance 1 (4 Workers)"]
+    LB --> API2["API Instance 2 (4 Workers)"]
+    API1 --> PGB["PgBouncer Connection Pool"]
+    API2 --> PGB
+    WRK1["Worker Pool (Scheduler + Outbox + Reconciler)"] --> PGB
+    PGB --> PG_PRI[("PostgreSQL Primary (Partitioned Tables + WAL Archive)")]
+    PG_PRI -->|"Streaming Replication"| PG_REP[("PostgreSQL Read Replica (Analytics & Exports)")]
+    API1 -->|"Analytics Queries"| PG_REP
+
+    subgraph Buildings["Distributed Campus Buildings (~157 Classrooms)"]
+        E1["Building A Edge Nodes (x8)"]
+        E2["Building B / Lab Edge Nodes (x12)"]
+    end
+
+    E1 --> LB
+    E2 --> LB
+    WRK1 -->|"Rate-Limited Batch Sync"| ECAP_PROD["Production ECAP ERP"]

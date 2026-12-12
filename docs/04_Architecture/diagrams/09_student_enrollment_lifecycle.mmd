@@ -1,0 +1,16 @@
+stateDiagram-v2
+    [*] --> PENDING_ID_CHECK: Individual / CSV Import
+    PENDING_ID_CHECK --> ACTIVE: ECAP ID & Roll No Verified
+    ACTIVE --> REVALIDATION_REQUIRED: Identity-Critical Edit (ECAP ID Changed)
+    REVALIDATION_REQUIRED --> ACTIVE: ECAP ID Re-verified
+
+    state Enrollment_Lifecycle {
+        [*] --> ENR_ACTIVE: Effective From Date
+        ENR_ACTIVE --> TRANSFERRED: Section Transfer (effective_to = D-1)
+        TRANSFERRED --> ENR_ACTIVE: New Section Enrollment (effective_from = D)
+        ENR_ACTIVE --> COMPLETED: Semester Progression / Graduation
+        ENR_ACTIVE --> DROPPED: Discontinuation
+    }
+
+    ACTIVE --> GRADUATED: Program Completed (Retention Clock Starts)
+    ACTIVE --> INACTIVE: Discontinued

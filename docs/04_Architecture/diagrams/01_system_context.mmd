@@ -1,0 +1,26 @@
+flowchart TB
+    subgraph Institutional_Users["Staff Users (No Student Login)"]
+        PROF["Professor\n(Review, Registry, Overrides)"]
+        HOD["HOD\n(Dept Analytics, Escalations)"]
+        PRIN["Principal / Management\n(Policies, Compliance, ROI)"]
+        ADMIN["SysAdmin / ECAP Admin\n(Devices, RBAC, Reconciliation)"]
+    end
+
+    subgraph Classroom_Infra["Classroom & Edge Infrastructure (Campus VLAN)"]
+        CAM["Existing CCTV / NVR\n(RTSP Sub-Stream)"]
+        KIOSK["Authorized Verification Device\n(RFID / ID-QR / Fallback)"]
+    end
+
+    PLATFORM["Intelligent Academic Attendance\nAutomation Platform\n(React+JS SPA + FastAPI + PostgreSQL)"]
+    ECAP["Existing Institutional ECAP\n(Webpros Solutions ERP)\n[Authoritative Official Ledger]"]
+    STU["Students (70 Pilot -> 11,000)\n[View Official Attendance in ECAP Only]"]
+
+    PROF -->|"HTTPS (Session Review & Corrections)"| PLATFORM
+    HOD -->|"HTTPS (Dept Oversight & Approvals)"| PLATFORM
+    PRIN -->|"HTTPS (Policies & Institutional Reports)"| PLATFORM
+    ADMIN -->|"HTTPS (Device Health, RBAC, Outbox Ops)"| PLATFORM
+    CAM -->|"RTSP (RAM-Only Anonymous Occupancy)"| PLATFORM
+    KIOSK -->|"Signed Verification Events"| PLATFORM
+    PLATFORM -->|"Authorized Adapter / Batch\n(Approved Attendance & Reconcile)"| ECAP
+    ECAP -->|"Official Roster / ECAP IDs"| PLATFORM
+    STU -.->|"Views Official Attendance Only"| ECAP

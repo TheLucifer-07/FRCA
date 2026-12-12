@@ -1,0 +1,10 @@
+flowchart LR
+    CSV["Approved Roster CSV / ECAP IDs"] -->|"Validated Import"| REG["Student Registry & Enrollments"]
+    TT["Versioned Section Timetable + Calendar"] --> SCH["Session & Trigger Generator"]
+    REG --> SCH
+    SCH -->|"15m Post-Start"| EDGE["Edge Occupancy + Verification Evidence"]
+    EDGE -->|"Draft Decisions (Non-Penalizing)"| REV["Professor <30s Review UI"]
+    REV -->|"Explicit Approval TX"| REC[("Official Local Records + Versions + Audit")]
+    REC -->|"Transactional Outbox"| ECAP["Authorized ECAP Adapter"]
+    ECAP -->|"Reconcile Feedback"| REC
+    REC -->|"Scoped SQL Views"| ANA["Role Dashboards (Prof/HOD/Prin/Mgmt)"]

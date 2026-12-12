@@ -1,0 +1,8 @@
+stateDiagram-v2
+    [*] --> PENDING: Scheduled at run_at (trigger_at)
+    PENDING --> CLAIMED: Worker FOR UPDATE SKIP LOCKED (locked_until = NOW + 90s)
+    PENDING --> CANCELLED: Holiday / Session Cancelled
+    CLAIMED --> COMPLETED: Task Succeeded
+    CLAIMED --> PENDING: Lease Expired (Worker Crash Recovery)
+    CLAIMED --> CANCELLED: Session Cancelled Before Dispatch
+    CLAIMED --> FAILED: Max Attempts Exhausted -> Alert Ops

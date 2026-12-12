@@ -1,0 +1,28 @@
+flowchart LR
+    subgraph Client_Tier["Staff Browsers"]
+        SPA["React 19 + JS + JSX + Vite SPA"]
+    end
+
+    subgraph App_Tier["Campus Core Host (Modular Monolith)"]
+        NGX["Nginx Reverse Proxy\n(TLS + Rate Limit + Static)"]
+        API["FastAPI Modular Monolith\n(Auth, Registry, Scheduler, Engine, Corrections, Analytics)"]
+        WRK["Background Worker\n(Scheduler Tick, Outbox Sync, Reconciler)"]
+        PG[("PostgreSQL 17/19\nACID Data + SKIP LOCKED Jobs + Outbox + Audit")]
+    end
+
+    subgraph Edge_Tier["Classroom VLAN"]
+        EDGE["Edge Worker\n(OpenCV + ONNX Runtime RT-DETR/YOLOX)"]
+        CAM["CCTV / NVR"]
+        VER["Verification Terminal"]
+    end
+
+    ECAP["ECAP ERP\n(Mock / CSV / Authorized Adapter)"]
+
+    SPA -->|"HTTPS JSON (HttpOnly Cookie)"| NGX
+    NGX --> API
+    API <-->|"SQLAlchemy 2.1 + Psycopg 3"| PG
+    WRK <-->|"SKIP LOCKED + LISTEN/NOTIFY"| PG
+    CAM -->|"RTSP TCP"| EDGE
+    VER -->|"USB/LAN"| EDGE
+    EDGE -->|"Signed HTTPS Telemetry (No Video)"| NGX
+    WRK <-->|"ECAPAdapter (Idempotent Push & Reconcile)"| ECAP

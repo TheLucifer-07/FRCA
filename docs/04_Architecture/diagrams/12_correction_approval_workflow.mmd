@@ -1,0 +1,11 @@
+flowchart TD
+    REQ["Professor Submits Correction Request\n(attendance_record_id, new_decision, reason >= 15 chars, base_version)"] --> CHK{"Age <= Prof Window\n& ECAP Unlocked?"}
+    CHK -->|"Yes"| ROLE_P["Required Approver: PROFESSOR / Self-Window"]
+    CHK -->|"No (>7d or Locked)"| ROLE_H["Required Approver: HOD or PRINCIPAL"]
+    ROLE_P --> DEC["Approver Submits Decision\n(expected_record_version)"]
+    ROLE_H --> DEC
+    DEC --> LOCK{"DB Row version ==\nexpected_record_version?"}
+    LOCK -->|"Mismatch"| CONF["409 Conflict\n(Refresh Required)"]
+    LOCK -->|"Match"| APP{"Decision ==\nAPPROVED?"}
+    APP -->|"No (REJECTED)"| REJ["Mark correction_requests REJECTED\n+ Audit Log"]
+    APP -->|"Yes"| TX["Atomic TX:\n1. Update attendance_records (version+1)\n2. Insert attendance_record_versions (vN+1)\n3. Insert sync_outbox (RESYNC_CORRECTION)\n4. Insert audit_logs"]

@@ -1,0 +1,18 @@
+stateDiagram-v2
+    [*] --> SCHEDULED
+    SCHEDULED --> COLLECTION_OPEN: Trigger Reached (start + 15m)
+    SCHEDULED --> CANCELLED: Holiday / Override Cancel
+    COLLECTION_OPEN --> AWAITING_REVIEW: Collection Window Closed / Manual Trigger
+    COLLECTION_OPEN --> CANCELLED: Late Cancellation (Drafts Voided)
+    AWAITING_REVIEW --> COMPLETED: Professor Approval (0 PENDING_REVIEW)
+
+    state Record_Decision_And_Approval {
+        [*] --> PENDING_REVIEW: Default Unverified State (DRAFT)
+        PENDING_REVIEW --> PRESENT: Verified / Prof Confirm (APPROVED)
+        PENDING_REVIEW --> LATE: Grace Exceeded / Prof Confirm (APPROVED)
+        PENDING_REVIEW --> ABSENT: Explicit Prof Mark ONLY (APPROVED)
+        PENDING_REVIEW --> EXCUSED: Approved Leave / Prof Mark (APPROVED)
+        PRESENT --> REVISED: Approved Correction (vN+1)
+        ABSENT --> REVISED: Approved Correction (vN+1)
+        LATE --> REVISED: Approved Correction (vN+1)
+    }

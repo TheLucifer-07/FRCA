@@ -1,0 +1,20 @@
+flowchart TD
+    MAIN["main.jsx + App.jsx\n(ErrorBoundary + QueryClientProvider + AuthProvider)"]
+    ROUTER["React Router v8\nProtectedRoute(allowedRoles)"]
+
+    subgraph Workspaces["Role-Scoped Feature Modules (.jsx only)"]
+        W_PROF["Professor Workspace\n(ActiveSessionReview <30s, Registry, Timetable, Corrections)"]
+        W_HOD["HOD Workspace\n(DeptDashboard, Shortages, Submissions, Escalations)"]
+        W_PRIN["Principal Workspace\n(CollegeOverview, Compliance, Policies)"]
+        W_MGMT["Management Workspace\n(Aggregate ROI, Time Saved, Cost - Zero PII)"]
+        W_ADM["Admin Workspace\n(Users, Devices, ECAP Outbox, Audit, Incidents)"]
+    end
+
+    SHARED["Shared UI & Validation\n(shadcn/ui tsx:false, Zod v4 schemas, RHF, Recharts)"]
+    CLIENT["apiClient.js\n(fetch + AbortSignal + credentials:include + X-Request-ID)"]
+
+    MAIN --> ROUTER
+    ROUTER --> Workspaces
+    Workspaces --> SHARED
+    Workspaces --> CLIENT
+    CLIENT -->|"REST JSON"| API["FastAPI /api/v1/*"]

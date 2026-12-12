@@ -1,0 +1,346 @@
+erDiagram
+    %% Logical entities and documented foreign-key references. See Data_Dictionary.md for all fields and constraints.
+    academic_calendars {
+        string id PK
+        string, institution_id FK
+        string, department_id FK
+        string, academic_year_id FK
+        string, created_by FK
+    }
+    academic_sessions {
+        string id PK
+        string, section_id FK
+        string, subject_id FK
+        string, period_id FK
+        string, classroom_id FK
+        string, faculty_id FK
+        string, substitute_faculty_id FK
+        string, policy_id FK
+    }
+    academic_years {
+        string id PK
+        string, institution_id FK
+    }
+    approved_presence_evidence {
+        string id PK
+        string, session_id FK
+        string, student_id FK
+        string, device_id FK
+    }
+    attendance_jobs {
+        string id PK
+        string, session_id FK
+    }
+    attendance_policies {
+        string id PK
+        string, institution_id FK
+    }
+    attendance_record_versions {
+        string id PK
+        string, attendance_record_id FK
+        string, changed_by FK
+    }
+    attendance_records {
+        string id PK
+        string, attendance_unit_id FK
+        string, session_id FK
+        string, student_id FK
+        string, approved_by FK
+    }
+    attendance_units {
+        string id PK
+        string, primary_session_id FK
+    }
+    audit_logs {
+        string id PK
+        string, actor_staff_id FK
+    }
+    auth_sessions {
+        string id PK
+        string, staff_id FK
+    }
+    break_definitions {
+        string id PK
+        string, schedule_template_id FK
+        string, period_definition_id FK
+    }
+    campuses {
+        string id PK
+        string, institution_id FK
+    }
+    classrooms {
+        string id PK
+        string, campus_id FK
+    }
+    correction_approvals {
+        string id PK
+        string, correction_request_id FK
+        string, decided_by FK
+    }
+    correction_requests {
+        string id PK
+        string, attendance_record_id FK
+        string, requested_by FK
+    }
+    daily_overrides {
+        string id PK
+        string, section_id FK
+        string, period_id FK
+        string, new_classroom_id FK
+        string, substitute_faculty_id FK
+        string, created_by FK
+    }
+    departments {
+        string id PK
+        string, campus_id FK
+    }
+    device_health {
+        string id PK
+        string, edge_node_id FK
+    }
+    devices {
+        string id PK
+        string, classroom_id FK
+        string, edge_node_id FK
+    }
+    ecap_identifier_mappings {
+        string id PK
+        string, verified_by FK
+    }
+    edge_nodes {
+        string id PK
+        string, campus_id FK
+    }
+    enrollments {
+        string id PK
+        string, student_id FK
+        string, section_id FK
+        string, created_by FK
+    }
+    faculty_assignments {
+        string id PK
+        string, staff_id FK
+        string, section_id FK
+        string, subject_id FK
+    }
+    institutions {
+        string id PK
+    }
+    occupancy_observations {
+        string id PK
+        string, session_id FK
+        string, device_id FK
+    }
+    operational_incidents {
+        string id PK
+        string, classroom_id FK
+        string, device_id FK
+        string, session_id FK
+        string, resolved_by FK
+    }
+    period_definitions {
+        string id PK
+        string, schedule_template_id FK
+    }
+    permissions {
+        string id PK
+    }
+    reconciliation_records {
+        string id PK
+        string, outbox_id FK
+        string, session_id FK
+        string, student_id FK
+        string, resolved_by FK
+    }
+    role_assignments {
+        string id PK
+        string, staff_id FK
+        string, role_id FK
+        string, department_id FK
+        string, section_id FK
+        string, assigned_by FK
+    }
+    role_permissions {
+        string, role_id FK
+        string, permission_id FK
+    }
+    roles {
+        string id PK
+    }
+    schedule_templates {
+        string id PK
+        string, institution_id FK
+        string, department_id FK
+        string, academic_year_id FK
+    }
+    sections {
+        string id PK
+        string, department_id FK
+        string, semester_id FK
+        string, schedule_template_id FK
+    }
+    semesters {
+        string id PK
+        string, academic_year_id FK
+    }
+    session_attendance_units {
+        string, session_id FK
+        string, attendance_unit_id FK
+    }
+    session_rosters {
+        string, session_id FK
+        string, student_id FK
+        string, enrollment_id FK
+    }
+    staff {
+        string id PK
+        string, institution_id FK
+        string, department_id FK
+    }
+    student_admission_events {
+        string id PK
+        string, student_id FK
+        string, academic_year_id FK
+        string, verified_by FK
+        string, recorded_by FK
+    }
+    student_subject_enrollments {
+        string id PK
+        string, student_id FK
+        string, subject_id FK
+        string, semester_id FK
+    }
+    students {
+        string id PK
+        string, institution_id FK
+        string, created_by FK
+        string, updated_by FK
+    }
+    subjects {
+        string id PK
+        string, department_id FK
+    }
+    sync_attempts {
+        string id PK
+        string, outbox_id FK
+    }
+    sync_outbox {
+        string id PK
+        string, session_id FK
+    }
+    timetable_entries {
+        string id PK
+        string, timetable_version_id FK
+        string, period_id FK
+        string, subject_id FK
+        string, faculty_id FK
+        string, classroom_id FK
+    }
+    timetable_versions {
+        string id PK
+        string, section_id FK
+        string, approved_by FK
+    }
+    institutions ||--o{ campuses : "institution_id"
+    campuses ||--o{ departments : "campus_id"
+    institutions ||--o{ academic_years : "institution_id"
+    academic_years ||--o{ semesters : "academic_year_id"
+    institutions ||--o{ schedule_templates : "institution_id"
+    departments o|--o{ schedule_templates : "department_id"
+    academic_years o|--o{ schedule_templates : "academic_year_id"
+    departments ||--o{ sections : "department_id"
+    semesters ||--o{ sections : "semester_id"
+    schedule_templates ||--o{ sections : "schedule_template_id"
+    departments ||--o{ subjects : "department_id"
+    institutions ||--o{ staff : "institution_id"
+    departments o|--o{ staff : "department_id"
+    roles ||--o{ role_permissions : "role_id"
+    permissions ||--o{ role_permissions : "permission_id"
+    staff ||--o{ role_assignments : "staff_id"
+    roles ||--o{ role_assignments : "role_id"
+    departments o|--o{ role_assignments : "department_id"
+    sections o|--o{ role_assignments : "section_id"
+    staff o|--o{ role_assignments : "assigned_by"
+    staff ||--o{ auth_sessions : "staff_id"
+    staff ||--o{ faculty_assignments : "staff_id"
+    sections ||--o{ faculty_assignments : "section_id"
+    subjects ||--o{ faculty_assignments : "subject_id"
+    institutions ||--o{ students : "institution_id"
+    staff o|--o{ students : "created_by"
+    staff o|--o{ students : "updated_by"
+    students ||--o{ enrollments : "student_id"
+    sections ||--o{ enrollments : "section_id"
+    staff o|--o{ enrollments : "created_by"
+    students ||--o{ student_admission_events : "student_id"
+    academic_years o|--o{ student_admission_events : "academic_year_id"
+    staff o|--o{ student_admission_events : "verified_by"
+    staff o|--o{ student_admission_events : "recorded_by"
+    students ||--o{ student_subject_enrollments : "student_id"
+    subjects ||--o{ student_subject_enrollments : "subject_id"
+    semesters ||--o{ student_subject_enrollments : "semester_id"
+    campuses ||--o{ classrooms : "campus_id"
+    campuses ||--o{ edge_nodes : "campus_id"
+    classrooms ||--o{ devices : "classroom_id"
+    edge_nodes o|--o{ devices : "edge_node_id"
+    institutions ||--o{ academic_calendars : "institution_id"
+    departments o|--o{ academic_calendars : "department_id"
+    academic_years o|--o{ academic_calendars : "academic_year_id"
+    staff o|--o{ academic_calendars : "created_by"
+    schedule_templates ||--o{ period_definitions : "schedule_template_id"
+    schedule_templates ||--o{ break_definitions : "schedule_template_id"
+    period_definitions ||--o{ break_definitions : "period_definition_id"
+    sections ||--o{ timetable_versions : "section_id"
+    staff o|--o{ timetable_versions : "approved_by"
+    timetable_versions ||--o{ timetable_entries : "timetable_version_id"
+    period_definitions ||--o{ timetable_entries : "period_id"
+    subjects ||--o{ timetable_entries : "subject_id"
+    staff o|--o{ timetable_entries : "faculty_id"
+    classrooms ||--o{ timetable_entries : "classroom_id"
+    sections ||--o{ daily_overrides : "section_id"
+    period_definitions ||--o{ daily_overrides : "period_id"
+    classrooms o|--o{ daily_overrides : "new_classroom_id"
+    staff o|--o{ daily_overrides : "substitute_faculty_id"
+    staff ||--o{ daily_overrides : "created_by"
+    institutions ||--o{ attendance_policies : "institution_id"
+    sections ||--o{ academic_sessions : "section_id"
+    subjects ||--o{ academic_sessions : "subject_id"
+    period_definitions ||--o{ academic_sessions : "period_id"
+    classrooms ||--o{ academic_sessions : "classroom_id"
+    staff o|--o{ academic_sessions : "faculty_id"
+    staff o|--o{ academic_sessions : "substitute_faculty_id"
+    attendance_policies ||--o{ academic_sessions : "policy_id"
+    academic_sessions ||--o{ attendance_units : "primary_session_id"
+    academic_sessions ||--o{ session_attendance_units : "session_id"
+    attendance_units ||--o{ session_attendance_units : "attendance_unit_id"
+    academic_sessions ||--o{ session_rosters : "session_id"
+    students ||--o{ session_rosters : "student_id"
+    enrollments o|--o{ session_rosters : "enrollment_id"
+    academic_sessions ||--o{ attendance_jobs : "session_id"
+    academic_sessions ||--o{ approved_presence_evidence : "session_id"
+    students ||--o{ approved_presence_evidence : "student_id"
+    devices o|--o{ approved_presence_evidence : "device_id"
+    academic_sessions ||--o{ occupancy_observations : "session_id"
+    devices ||--o{ occupancy_observations : "device_id"
+    attendance_units ||--o{ attendance_records : "attendance_unit_id"
+    academic_sessions ||--o{ attendance_records : "session_id"
+    students ||--o{ attendance_records : "student_id"
+    staff o|--o{ attendance_records : "approved_by"
+    attendance_records ||--o{ attendance_record_versions : "attendance_record_id"
+    staff ||--o{ attendance_record_versions : "changed_by"
+    attendance_records ||--o{ correction_requests : "attendance_record_id"
+    staff ||--o{ correction_requests : "requested_by"
+    correction_requests ||--o{ correction_approvals : "correction_request_id"
+    staff ||--o{ correction_approvals : "decided_by"
+    staff o|--o{ ecap_identifier_mappings : "verified_by"
+    academic_sessions ||--o{ sync_outbox : "session_id"
+    sync_outbox ||--o{ sync_attempts : "outbox_id"
+    sync_outbox o|--o{ reconciliation_records : "outbox_id"
+    academic_sessions ||--o{ reconciliation_records : "session_id"
+    students o|--o{ reconciliation_records : "student_id"
+    staff o|--o{ reconciliation_records : "resolved_by"
+    staff o|--o{ audit_logs : "actor_staff_id"
+    edge_nodes ||--o{ device_health : "edge_node_id"
+    classrooms o|--o{ operational_incidents : "classroom_id"
+    devices o|--o{ operational_incidents : "device_id"
+    academic_sessions o|--o{ operational_incidents : "session_id"
+    staff o|--o{ operational_incidents : "resolved_by"

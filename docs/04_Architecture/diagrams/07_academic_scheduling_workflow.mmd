@@ -1,0 +1,13 @@
+flowchart TD
+    START(["00:05 IST Cron / On-Demand Generate"]) --> CAL{"Check academic_calendars\nfor target_date"}
+    CAL -->|"HOLIDAY or EXAM_BLOCKED"| SKIP["Skip Generation;\nCancel Pending Sessions"]
+    CAL -->|"TEACHING Day (Mon-Sat)"| VER["Fetch Active timetable_version\nfor section_id & date"]
+    VER --> LOOP["Iterate timetable_entries\nfor day_of_week"]
+    LOOP --> BRK{"period.is_break == TRUE?"}
+    BRK -->|"Yes (10:10-10:35 / 13:05-14:05)"| IGN["Skip Slot (DB Trigger Guarded)"]
+    BRK -->|"No"| OVR{"Check daily_overrides"}
+    OVR -->|"CANCELLED"| IGN2["Skip / Mark CANCELLED"]
+    OVR -->|"ACTIVE / DELAYED / ROOM_SWAP"| CALC["Compute UTC timestamps:\ntrigger_at = COALESCE(actual, sched) + 15m"]
+    CALC --> UNIT["Bind attendance_unit\n(Single or Merged Lab Block)"]
+    UNIT --> ROSTER["Snapshot session_rosters\nfrom effective Enrollments / Electives"]
+    ROSTER --> JOB["Insert attendance_jobs\n(ON CONFLICT DO NOTHING)"]

@@ -1,0 +1,21 @@
+sequenceDiagram
+    autonumber
+    participant WRK as Background Worker
+    participant DB as PostgreSQL
+    participant EDGE as Classroom Edge Node
+    participant VER as Verification Device
+    participant PROF as Professor (React UI)
+    participant OUT as Outbox Worker
+
+    WRK->>DB: Claim COLLECT_ATTENDANCE at trigger_at (start + 15m)
+    DB-->>WRK: Session SCHEDULED -> COLLECTION_OPEN
+    WRK-->>EDGE: Session window active (or Edge pre-synced)
+    EDGE->>EDGE: Decode 5 RTSP frames in RAM -> RT-DETR/YOLOX count
+    EDGE->>DB: POST /edge/occupancy-observations (Signed JSON only)
+    VER->>DB: POST /edge/verification-events (Idempotent)
+    DB->>DB: Unverified roster students stay PENDING_REVIEW (never ABSENT)
+    PROF->>DB: GET /sessions/{id} (Sees 67 verified, 3 PENDING_REVIEW, room count 66)
+    PROF->>DB: POST /sessions/{id}/approve (Resolves 3 pending, expects version=1)
+    DB->>DB: Atomic TX: attendance_records + v1 history + sync_outbox + audit_logs
+    DB-->>PROF: 200 OK (Approved & Queued)
+    OUT->>DB: Claim sync_outbox (SKIP LOCKED)

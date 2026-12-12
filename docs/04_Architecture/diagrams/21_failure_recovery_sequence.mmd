@@ -1,0 +1,26 @@
+sequenceDiagram
+    autonumber
+    participant PROF as Professor
+    participant EDGE as Edge Node / Camera
+    participant API as Backend API
+    participant DB as PostgreSQL
+    participant WRK as Outbox Worker
+    participant ECAP as ECAP
+
+    Note over EDGE: Failure 1: Camera Drops / Frozen Stream
+    EDGE->>API: quality_status=FROZEN -> Creates P2 Incident
+    API-->>PROF: Shows "Camera Offline — Manual Fallback Active"
+    PROF->>API: Marks attendance manually -> Approve (0 data loss)
+    API->>DB: Atomic Commit (attendance_records + sync_outbox)
+
+    Note over WRK,ECAP: Failure 2: WAN/ECAP Outage or Lost Response
+    WRK->>ECAP: submit_attendance_batch() -> ReadTimeout
+    WRK->>DB: Mark UNKNOWN_OUTCOME (blocks blind retry)
+    WRK->>ECAP: fetch_session_status() on recovery
+    alt Already Applied in ECAP
+        ECAP-->>WRK: Match Confirmed
+        WRK->>DB: Mark CONFIRMED (no duplicate!)
+    else Not Found in ECAP
+        ECAP-->>WRK: NOT_FOUND
+        WRK->>DB: Re-queue PENDING -> Clean retry succeeds
+    end

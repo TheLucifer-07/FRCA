@@ -1,0 +1,7 @@
+flowchart TD
+    START(["Outbox State: UNKNOWN_OUTCOME\nor Periodic Reconciler"]) --> FETCH["Call ECAPAdapter.fetch_session_status(session_id, idempotency_key)"]
+    FETCH --> RES{"What does ECAP report?"}
+    RES -->|"NOT_FOUND"| RETRY["Safe to re-queue PENDING\n(Zero duplicate risk)"]
+    RES -->|"Matches Local Approved Snapshot"| CONF["Mark outbox CONFIRMED\n+ attendance_records=CONFIRMED"]
+    RES -->|"Partial Match / Missing Students"| PART["Mark PARTIAL_SYNC;\nCreate reconciliation_records for missing rows"]
+    RES -->|"Values Differ (Manual ECAP Edit)"| DIFF["Mark CONFLICT_DETECTED;\nCreate reconciliation_records (VALUE_MISMATCH);\nEscalate to ECAP Admin / HOD"]

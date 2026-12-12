@@ -1,0 +1,8 @@
+flowchart TD
+    P1["Precedence 1 (Highest):\nDaily Approved Override\n(Delayed start, Room swap, Sub, Cancel)"]
+    P2["Precedence 2:\nAcademic Calendar\n(Institutional / Dept / Year Holiday & Exam)"]
+    P3["Precedence 3:\nEffective-Dated Timetable Version\n(Section Mon-Sat Subject & Room Grid)"]
+    P4["Precedence 4 (Lowest):\nSection Schedule Template\n(Year-Specific Period & Break Definitions)"]
+
+    P4 --> P3 --> P2 --> P1
+    P1 --> RES["Resolved Concrete Session\n+ Exact Trigger Timestamp (IST -> UTC)"]

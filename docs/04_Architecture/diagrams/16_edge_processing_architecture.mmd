@@ -1,0 +1,19 @@
+flowchart LR
+    subgraph Classroom_VLAN["Isolated Classroom CCTV VLAN (No Internet)"]
+        CAM["IP Camera / NVR\n(RTSP Sub-Stream)"]
+        VER["RFID / ID-QR Terminal"]
+        subgraph Edge_PC["Edge Worker Container (Mini-PC)"]
+            DEC["FFmpeg 9.1 + OpenCV 5.1\n(Decode 5 frames in RAM only)"]
+            GATE["Integrity Gates\n(Drift <=15s, MAD Freeze, Blur/Lux)"]
+            ONNX["ONNX Runtime\n(Apache-2.0 RT-DETR / YOLOX\nPerson Count Only)"]
+            SPOOL[("Bounded Local SQLite\n(JSON Telemetry Spool Only)")]
+        end
+    end
+
+    CAM -->|"TCP RTSP"| DEC
+    DEC --> GATE
+    GATE -->|"OK"| ONNX
+    GATE -->|"FROZEN / DRIFT / DARK"| SPOOL
+    ONNX -->|"Median Headcount JSON\n(Frames Freed Immediately)"| SPOOL
+    VER -->|"Credential Ref"| SPOOL
+    SPOOL -->|"Signed HTTPS POST\n(HMAC-SHA256 + Timestamp)"| BACKEND["Campus Backend /api/v1/edge/*"]

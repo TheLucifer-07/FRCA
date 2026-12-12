@@ -1,0 +1,19 @@
+flowchart TB
+    subgraph Campus_Host["Single Campus Linux Server (Docker Compose — 70 Students)"]
+        NGX["Nginx :443 (Static React+JS + Proxy)"]
+        API["FastAPI API (2 Uvicorn Workers)"]
+        WRK["Background Worker (Scheduler + Outbox)"]
+        PG[("PostgreSQL 17/19 + Backup Cron")]
+        MON["Prometheus + Grafana (Internal Ops)"]
+    end
+
+    subgraph Classroom["AI & DS Rooms (LH-301, AB-05, AB-04)"]
+        EDGE1["1–2 Mini-PC Edge Nodes\n(ONNX Runtime CPU)"]
+    end
+
+    STAFF["Pilot Professors / HOD / Admin"] -->|"Campus LAN HTTPS"| NGX
+    EDGE1 -->|"CCTV VLAN -> LAN HTTPS"| NGX
+    NGX --> API
+    API --> PG
+    WRK --> PG
+    WRK -->|"Mock / Test ECAP"| ECAP["ECAP Test / Mock"]

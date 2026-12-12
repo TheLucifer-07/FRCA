@@ -1,0 +1,29 @@
+flowchart TB
+    REQ["HTTP Request + X-Request-ID"] --> MW["Middleware\n(Logging, RateLimit, ErrorHandler)"]
+    MW --> DI["FastAPI Dependencies\n(get_db, get_current_staff, require_permission)"]
+    DI --> ROUTERS["API v1 Routers\n(auth, students, schedules, sessions, attendance, corrections, edge, ecap, analytics, admin)"]
+
+    subgraph Services["Domain Service Layer (ACID Transactions)"]
+        S_AUTH["AuthService"]
+        S_REG["RegistryService"]
+        S_SCH["SchedulerService"]
+        S_ATT["AttendanceService"]
+        S_COR["CorrectionService"]
+        S_ANA["AnalyticsService"]
+        S_OPS["OpsAndAuditService"]
+    end
+
+    subgraph Adapters["External Boundary Adapters"]
+        A_ECAP["ECAPAdapter Protocol\n(Mock | CSVBatch | VendorREST)"]
+        A_IDP["IdentityProvider\n(LocalArgon2 | FutureOIDC)"]
+    end
+
+    ROUTERS --> Services
+    S_AUTH --> A_IDP
+    S_ATT --> ORM["SQLAlchemy 2.1 ORM + PostgreSQL"]
+    S_COR --> ORM
+    S_SCH --> ORM
+    S_REG --> ORM
+    S_ANA --> VIEWS["PG Views / Materialized Views"]
+    S_OPS --> ORM
+    ORM --> A_ECAP

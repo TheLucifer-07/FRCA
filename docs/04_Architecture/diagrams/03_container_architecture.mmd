@@ -1,0 +1,17 @@
+flowchart TD
+    USER["Staff Browser"] -->|":443 HTTPS"| NGINX["Container: nginx\nStatic React+JS Bundle + Reverse Proxy"]
+    NGINX -->|":8000 HTTP"| API["Container: backend-api\nFastAPI + Uvicorn Workers"]
+    WORKER["Container: backend-worker\nScheduler + Outbox + Reconciler"]
+    DB[("Container: postgres\nPostgreSQL 17/19 + Persistent Volume")]
+    EDGE["Edge Container: edge-worker\n(Campus CCTV VLAN Mini-PC)"]
+    PROM["Container: prometheus\nMetrics Scrape :9090"]
+    GRAF["Container: grafana\nInternal Ops Dashboards :3000"]
+    MOCK["Dev Container: mock-ecap\n(Stage 0 Only)"]
+
+    API -->|"TCP 5432"| DB
+    WORKER -->|"TCP 5432"| DB
+    EDGE -->|"HTTPS :443 /api/v1/edge/*"| NGINX
+    WORKER -->|"HTTPS / Batch"| MOCK
+    PROM -->|"Scrape /metrics"| API
+    PROM -->|"Scrape /metrics"| WORKER
+    GRAF -->|"PromQL"| PROM
