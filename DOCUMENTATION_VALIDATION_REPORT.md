@@ -1,47 +1,20 @@
-# Documentation Validation Report (v5.0)
+# Documentation validation report — v6.1
 
-| Metadata | Details |
-|---|---|
-| **Document ID** | `DOC-VAL-001` |
-| **Version** | 5.0 |
-| **Status** | PENDING VALIDATION — institutional and implementation validation remain pending |
-| **Audience** | Engineering team, faculty mentor, institutional reviewers |
-| **Updated** | 2026-12-12 |
+**Date:** 2026-12-13 (Asia/Kolkata)
 
-## 1. Scope and evidence boundary
+## Checks performed
 
-This report covers the documentation-only v5.0 workspace. It does not claim that a current database schema, API implementation, application, model, camera system, ECAP connection, or operational environment has been executed or validated.
+- Inspected Git branch/status before editing and retained the pre-existing `.DS_Store` modification.
+- Inventoried repository files and searched for common implementation/configuration types before making changes; no source application files were found.
+- Reviewed existing README/index, supplied timetable/business rules, roles, team plan and conflicting backend ADRs.
+- Checked official upstream docs for the compatibility observations linked in the architecture document.
+- Walked five documentation-only agent scenarios: backend foundation, timetable mobile screen, attendance approval, interrupted-agent resumption, and Redis outage.
+- Checked local Markdown links in 29 active Markdown documents, excluding the historical v5 archive; zero missing local targets were found. This check verifies file target existence, not web URLs, anchors, rendering or readability.
+- Confirmed there is exactly one active Markdown document under `docs/03_AI_ML_CV/`, no empty Markdown documents, and no application/configuration file candidates in the workspace.
 
-Historical PostgreSQL and OpenAPI checks described in earlier reports relate to generated artifacts that have since been removed. Those outcomes are retained in the historical research record but cannot be replayed from the current repository and do not validate the current Markdown designs.
+## Checks not performed
 
-## 2. Current structural review
+- Mermaid parser/renderer (no Mermaid CLI was available; 21 historical diagram files are archived and were not rendered); formatting/linting/spelling; code/build/dependency resolution; mobile device or browser tests; database migrations; API contract tests; performance/Redis benchmark; security scan or penetration test; legal/privacy review; institutional policy approval; deployment/backup restore.
+- No tests were added or run. Documentation walkthroughs are not implementation tests.
 
-| Check | Result | Status |
-|---|---|---|
-| Markdown relative links | 96 Markdown files scanned; 0 missing local path targets and no `file://` links | PASS (path targets) |
-| Application/configuration artifact inventory | SQL, OpenAPI YAML, generated JSON/CSV fixtures, and setup implementation documents removed | Complete |
-| Data Dictionary and ER catalogue | 47 conceptual entities, 414 field definitions, 103 field references; diagram contains the same 47 entities and 103 relationships | Source/count consistency check; diagram rendering not verified |
-| API contract | Former inventory of 38 paths and 41 operations retained as a human-readable Markdown matrix; no OpenAPI parser or implementation comparison applies | Historical inventory; not schema validated |
-| Mermaid diagrams | Editable `.mmd` sources retained; rendering was not verified | Source only |
-| Student data and media | No roster or classroom footage included; synthetic generated fixtures removed | Complete by inventory |
-| Application tests, benchmarks, and CV experiments | Not run; no implementation, classroom authorization, or target test environment provided | Not executed |
-| Approval status | No document is marked approved without evidence | PASS (metadata scan) |
-
-## 3. Historical results and limits
-
-The former PostgreSQL DDL and test-script runs, former OpenAPI structural parse, earlier dataset syntax checks, and earlier link scan are historical results only. The SQL, YAML, JSON/CSV fixtures, and executable test materials were removed in v5.0. Do not cite historical validation as evidence that the present design is implemented or production ready.
-
-Research statements based on public source pages are limited to the exact source material and inspection depth recorded in [GitHub Repository Research](./docs/02_Research/GitHub_Repository_Research.md) and [Research Methodology](./docs/02_Research/Research_Methodology.md). No repository-wide clone/build execution is claimed.
-
-## 4. Readiness assessment
-
-- **Documentation baseline:** usable for review, with remaining link, status, and cross-document checks recorded in the v5 review report.
-- **Implementation readiness:** not established. Institutional roster, timetable, permissions, individual verification, ECAP interface, privacy, security, and technology decisions remain open.
-- **Classroom research, pilot, integration, and production:** not authorized or validated by this documentation review.
-
-## Revision history
-
-| Version | Date | Summary |
-|---|---|---|
-| 4.0 | 2026-12-12 | Historical validation report for generated database and API artifacts. |
-| 5.0 | 2026-12-12 | Replaced artifact-specific PASS claims with current documentation-only validation scope and limitations. |
+Do not infer any unperformed check from document status, upstream compatibility tables, or Git cleanliness.

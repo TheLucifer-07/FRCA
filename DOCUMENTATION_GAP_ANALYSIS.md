@@ -1,105 +1,18 @@
-# Documentation Gap Analysis
+# Documentation gap analysis — v6.1
 
-| Document Metadata | Details |
-| :--- | :--- |
-| **Document ID** | `DOC-GAP-001` |
-| **Version** | 3.0 |
-| **Status** | RESEARCHED — historical tracker with v5.0 supersession notes |
-| **Owner** | Principal Software Architect |
-| **Intended Audience** | Development Team (5 Engineers), Institutional Reviewers |
-| **Last Updated** | 2026-12-12 |
+| Gap / risk | Status in this refactor | Next action |
+|---|---|---|
+| Competing old specifications | Addressed structurally | v5 preserved and marked historical; maintain one canonical source per domain |
+| Mobile-first client architecture | Documented; not implemented | Verify actual devices, signing/distribution, OS targets, accessibility and Expo/native workflow |
+| Rust-first backend direction | Documented; versions unpinned | Clean toolchain/dependency build spike; create implementation ADRs |
+| PostgreSQL-authoritative model | Direction reaffirmed; old 47-entity conceptual design not reconciled | Review model, access scopes, retention, migrations and transactions with current requirements |
+| Redis safety | Detailed cache-only policy documented | Benchmark PostgreSQL-only first; only adopt after security/license/ops approval and failure tests |
+| Current institutional policies | Blocked | Resolve timetable/effective date, roster, attendance/correction rules, roles and ECAP authority |
+| Six-person delivery ownership | Provisional matrix documented | Assign actual names/skills; establish cross-review and capacity |
+| AI/ML team separation | Boundary/README documented | Team authors internal materials after privacy authorization |
+| CI/CD and campus deployment | Design only | Confirm repository platform, runner/trust model, hosting, secrets, backup and campus network route |
+| Agent continuity | State/plan and five walkthroughs added | Require each implementation task to include exact file scope and acceptance evidence |
+| Requirement traceability | Historical IDs preserved and key invariants restated | Reconcile full archived RTM against active v6.1 scope before coding |
+| Automated documentation checks | Not yet claimed | Run link and Mermaid validation when tooling is available; report exact scope |
 
----
-
-## 1. Purpose & Scope
-
-> **Historical status notice:** The resolution statuses in the original tracker and v3/v4 engineering audits describe prior workspace snapshots. The superseding v5.0 record at the end of this document is the current status for implementation artifacts, synthetic data, database/API validation, and readiness.
-
-
-This document records the comprehensive audit of the initial workspace (`docs/Attendance_Project_Idea_v1.0.md` and `docs/references/Attendance.zip`) against enterprise engineering standards required for a five-developer implementation team and long-term institutional operation.
-
-**Initial Workspace State (Observed `2026-12-12`):**
-- Present: 1 concept document (`Attendance_Project_Idea_v1.0.md`, 505 lines) and 1 screenshot archive (`Attendance.zip`, 11 HEIC images).
-- Missing: All 21 engineering deliverables listed in the team's own P0/P1/P2 backlog (`Database selection.heic`), plus research evidence, SRS, HLD, LLD, SDE guide, DDL, OpenAPI contracts, ADRs, architecture diagrams, security threat model, failure-mode analysis, test specifications, synthetic fixtures, and operational runbooks.
-
----
-
-## 2. Identified Documentation Gaps & Resolution Tracker
-
-| Gap ID | Severity | Affected Document / Area | Gap Description | Required Improvement | Resolution Status |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `GAP-001` | **CRITICAL** | `Attendance_Project_Idea_v1.0.md` §11.3 (Frontend Tech Stack) | `v1.0` specifies `React, TypeScript, Vite, Tailwind CSS, shadcn/ui`, contradicting the confirmed project-owner mandate to use **React + JavaScript (ES6+) + JSX + Vite with zero TypeScript** (`.ts`/`.tsx`). | Retain verbatim original in `docs/references/original/`, add explicit v2.0 supersession notice to `docs/01_Product/Attendance_Project_Idea_v1.0.md`, mandate JS/JSX/JSDoc/Zod/shadcn (`tsx: false`) across `Frontend_Architecture.md`, `ADR-001`, and `Attendance_SDE_v2.0.md`. | **RESOLVED** (in v2.0 docs) |
-| `GAP-002` | **CRITICAL** | `Attendance_Project_Idea_v1.0.md` (Missing P0/P1/P2 Specs) | Zero formal SRS, HLD, LLD, SDE guide, or module boundaries exist; five developers cannot independently implement modules without guessing interfaces and rules. | Author complete `Attendance_SRS_v2.0.md`, `Functional_Requirements.md`, `Non_Functional_Requirements.md`, `Attendance_HLD_v2.0.md`, `Attendance_LLD_v2.0.md`, and `Attendance_SDE_v2.0.md`. | **RESOLVED** |
-| `GAP-003` | **CRITICAL** | Database Design & DDL | Only a 12-row category table exists (`ECAP administrator's perspective.heic`). Missing normalized PostgreSQL schema, column types, FK/PK/UNIQUE/CHECK constraints, indexes, temporal enrollment rules, attendance record versioning, outbox table, and Alembic strategy. | Create `Database_Design.md`, `Data_Dictionary.md`, `contracts/schema.sql`, and ER diagram covering all 38+ tables with worked synthetic examples. | **RESOLVED** |
-| `GAP-004` | **CRITICAL** | API Contracts | Zero REST API specifications, error schemas, pagination rules, auth headers, edge-worker contracts, or mock ECAP interfaces exist. | Create `API_Specification.md` and valid OpenAPI 3.1 YAML (`docs/04_Architecture/contracts/openapi.yaml`) separating Internal, Edge, Admin, and Mock ECAP contracts. | **RESOLVED** |
-| `GAP-005` | **CRITICAL** | ECAP Integration & Unverified Assumptions | ECAP (Webpros Solutions) vendor API capabilities are unverified. `v1.0` assumes integration without defining an adapter boundary, mock interface, transactional outbox, unknown-outcome reconciliation, or partial-success recovery. | Research ECAP public footprint (`ECAP_Integration_Research.md`), design `ECAP_Connector_Design.md` with abstract adapter, transactional outbox, and reconciliation state machine without inventing vendor endpoints. | **RESOLVED** (Pending vendor access) |
-| `GAP-006` | **CRITICAL** | Biometric / Computer Vision Feasibility & Legal Boundary | Original proposal suggested CCTV-based facial recognition without evaluating NIST FRVT limitations, camera resolution/occlusion, DPDP Act 2023 / DPDP Rules 2025 compliance, or permissive model licensing (e.g., Ultralytics AGPL-3.0 risk vs Apache-2.0 RT-DETR/YOLOX). | Author `Computer_Vision_Feasibility.md`, `CCTV_Infrastructure_Assessment.md`, `Student_Verification_Research.md`, and `Privacy_and_Data_Governance.md` separating anonymous occupancy from authorized individual verification. | **RESOLVED** (Pending site survey & institutional approval) |
-| `GAP-007` | **HIGH** | Academic Scheduling & Timetable Rules | Timetable `v1.0` flags `AY 2025–2026` vs effective `07.12.2026` discrepancy and notes labs/special slots (`Weekly`, `Sports`, `Counselling`, `AB-04 NLP`), but lacks precedence rules, multi-year break isolation, session state machine, duplicate job prevention, and restart recovery logic. | Author `Academic_Business_Rules.md` and `Academic_Scheduler_Design.md` with deterministic precedence hierarchy, PostgreSQL-backed scheduling, and worked examples for all edge cases. | **RESOLVED** (Policy items flagged in Decision Register) |
-| `GAP-008` | **HIGH** | Attendance State Management | `v1.0` notes keeping decision, review, and sync states separate, but defines no state machines, transition guards, missing-evidence handling, or concurrent correction resolution. | Author `Attendance_Engine_Design.md` separating 6 independent state axes (`session_status`, `verification_status`, `attendance_decision`, `review_status`, `approval_status`, `sync_status`) with transition tables and diagrams. | **RESOLVED** |
-| `GAP-009` | **HIGH** | Technical Research & Repository Evaluation | `v1.0` lists candidate technologies without version verification, licensing audit, GitHub repo source inspection, or trade-off comparisons. | Create `Research_Methodology.md`, `GitHub_Repository_Research.md`, `Technology_Comparison_Matrix.md`, `Open_Source_License_Assessment.md`, `Research_References.md`, and `Attendance_TFRD_v2.0.md`. | **RESOLVED** |
-| `GAP-010` | **HIGH** | Security Architecture & Threat Model | Security principles are listed at bullet level only. Missing RBAC/ABAC permission matrix, STRIDE threat model, insider/admin abuse controls, edge device auth, and DPDP compliance mapping. | Create `Role_Permission_Matrix.md`, `Security_Architecture.md`, `Threat_Model.md`, `Privacy_and_Data_Governance.md`, and `Incident_Response_Plan.md` aligned to OWASP ASVS v5.0.0. | **RESOLVED** |
-| `GAP-011` | **HIGH** | Reliability & Failure-Mode Engineering | `v1.0` §12 summarizes 11 failure scenarios in one table without triggers, detection, consistency impact, manual fallback, alerting, or recovery runbooks. | Create `Failure_Handling_Design.md` (31+ failure modes) and `Operational_Runbook.md` (10 detailed runbooks). | **RESOLVED** |
-| `GAP-012` | **HIGH** | Frontend Engineering Specification | Only role analytics bullets exist (`Professor analytics.heic`); zero screen specifications, wireframes, JS/JSX project layout, TanStack Query patterns, error boundaries, or accessibility rules. | Create `Frontend_Architecture.md` covering all 5 staff workspaces in React + JS + JSX + Vite, with wireframes, API bindings, and zero student portal. | **RESOLVED** |
-| `GAP-013` | **HIGH** | Analytics & Metric Definitions | `Professor analytics.heic` names 24 metrics without mathematical formulas, denominator/numerator rules, lab weighting rules, incomplete-data rules, or query architecture. | Create `Analytics_Design.md` with exact formulas, SQL views, synthetic worked calculations, and exclusion rules. | **RESOLVED** |
-| `GAP-014` | **MEDIUM** | Architecture Diagrams | Only 1 conceptual Mermaid flowchart exists in `v1.0`. Missing C4 context/container/component, ER, sequence, state machine, scheduling, security, and deployment diagrams. | Create 21 detailed Mermaid diagrams in `docs/04_Architecture/diagrams/` covering every architectural view and workflow. (Note: SVG/PNG export limitation noted where `mmdc` CLI is absent.) | **RESOLVED** (Mermaid source complete; PNG/SVG export pending `mmdc`) |
-| `GAP-015` | **MEDIUM** | Architecture Decision Records (ADRs) | Zero ADRs exist documenting alternatives, trade-offs, exit strategies, or reconsideration triggers. | Author 16 structured ADRs in `docs/04_Architecture/decisions/`. | **RESOLVED** |
-| `GAP-016` | **MEDIUM** | Capacity, Cost & Campus Scaling | `v1.0` §14 gives slot counts (490/day, 15.4M/year) without storage/index growth formulas, CPU/RAM/bandwidth models, cost sensitivity, or staged expansion gates (`70 -> 500 -> 2000 -> 5000 -> 11000`). | Create `Cost_and_Scalability_Analysis.md` and `Campus_Scaling_Plan.md`. | **RESOLVED** |
-| `GAP-017` | **MEDIUM** | Testing, Shadow-Mode & Acceptance | No test strategy, test case catalog, failure-injection plan, or shadow-mode protocol exists. | Create `Test_Strategy.md`, `Test_Case_Catalog.md`, `Shadow_Mode_Test_Plan.md`, `Performance_Test_Plan.md`, and `Acceptance_Criteria.md`. | **RESOLVED** |
-| `GAP-018` | **MEDIUM** | DevOps, Deployment & Handover | No Docker Compose architecture, environment matrix, backup/restore procedures, monitoring metrics, or post-graduation handover plan exist. | Create all 5 docs in `docs/08_Operations/` and `docs/09_Production_Readiness/`. | **RESOLVED** |
-| `GAP-019` | **MEDIUM** | Synthetic Data & Fixtures | No synthetic 70-student roster, timetable JSON, mock ECAP payloads, or failure datasets exist for parallel team development. | Create consistent synthetic datasets and templates under `data/synthetic/` and `data/templates/`. | **RESOLVED** |
-| `GAP-020` | **LOW** | Reference Archive Organization & Naming | Three `.heic` screenshots in `Attendance.zip` had misleading filenames (`Database selection.heic`, `ECAP administrator's perspective.heic`, `System administrator...heic`), and the last file was clipped at the bottom. | Documented accurately in `docs/references/SOURCE_INDEX.md` while preserving `Attendance.zip` untouched. | **RESOLVED** |
-| `GAP-021` | **MEDIUM** | Requirements Traceability & Team Execution Plan | No traceability matrix (`BR` -> `FR` -> `TC`) or 5-engineer sprint/vertical-slice plan existed. | Create `Requirements_Traceability_Matrix.md`, `Development_Roadmap.md`, `Team_Responsibilities.md`, `Development_Backlog.md`, and `Open_Questions.md`. | **RESOLVED** |
-
----
-
-## 3. Version 3.0 Engineering Audit Findings (`2026-12-12`)
-
-Following v2.0 creation, an evidence-driven principal engineering audit inspected all existing documents, SQL DDL, OpenAPI YAML, research references, and links, uncovering and resolving the following concrete technical issues:
-
-| Issue ID | Affected Component | Evidence | Severity | Required Correction | Status |
-| :--- | :--- | :--- | :---: | :--- | :--- |
-| `AUD-001` | 33 Markdown Docs (`207` links) | hardcoded user-specific absolute links across 33 files | **HIGH** | Convert all 207 internal links to portable relative Markdown paths and verify `0` broken links | **RESOLVED** |
-| `AUD-002` | `Technology_Comparison_Matrix.md`, `GitHub_Repository_Research.md` | Referred to `PostgreSQL 17 LTS`; PGDG does not use an "LTS" release tier (all majors get 5-year support: PG 17 EOL Nov 8, 2029) | **MEDIUM** | Correct versioning policy across research/tech docs and cite `postgresql.org/support/versioning/` (`REF-031`) | **RESOLVED** |
-| `AUD-003` | `Computer_Vision_Feasibility.md`, `Research_References.md` | Omitted NIST **Face in Video Evaluation (FIVE, NISTIR 8173)** chokepoint vs unconstrained wide-area accuracy findings | **HIGH** | Research and integrate NISTIR 8173 (`REF-030`) contrasting 94–99%+ chokepoints with 36–87% wide-area drops | **RESOLVED** |
-| `AUD-004` | `Technology_Comparison_Matrix.md` | Local workstation runs Python `3.14.7`, which drops Pydantic v1 and lags ONNX Runtime specialized wheels | **MEDIUM** | Document Python `3.12`/`3.13` container pin and `3.14` caveats in `Technology_Compatibility_Report.md` | **RESOLVED** |
-| `AUD-005` | `docs/04_Architecture/contracts/schema.sql` | Missing composite FK `(session_id, student_id) -> session_rosters`, missing classroom GiST overlap exclusion, missing `session_attendance_units` multi-period lab bridge, missing `PENDING_REVIEW` approval `CHECK`, missing `role_assignments` scope `CHECK` | **CRITICAL** | Harden `schema.sql` (`46` tables) and **execute on local PostgreSQL `17.11`** (`EXP-D`: 8 invariants + `pg_dump`/`pg_restore` passed) | **RESOLVED** |
-| `AUD-006` | `docs/04_Architecture/contracts/openapi.yaml` | `12` API paths from `API_Specification.md` missing from `openapi.yaml`, several routes lacked `requestBody`/response schemas | **HIGH** | Expand `openapi.yaml` to `38` paths / `41` operations with schemas & error refs; run structural OpenAPI 3.1 validator (`0` errors) | **RESOLVED** |
-| `AUD-007` | `Academic_Scheduler_Design.md`, `schema.sql` | Missing rule for delayed jobs outliving their eligible academic period | **HIGH** | Add `eligible_until TIMESTAMPTZ` + `EXPIRED_STALE` status preventing cross-period attendance capture | **RESOLVED** |
-| `AUD-008` | `GitHub_Repository_Research.md` | Lacked explicit source-level vs search-index-level provenance labels and repository pattern explanations | **MEDIUM** | Document 16-point evidence blocks (`deps.py`, `pgqueuer`, `apscheduler` `acquire_schedules`) explicitly labeled search-index-level | **RESOLVED** |
-| `AUD-009` | `data/README.md`, `research/` | Synthetic 70-student dataset not explicitly segregated from real-world research; missing `EXP-A..EXP-G` experimental report, central Evidence Register, Ground-Truth methodology, V2 research, and 6-Gate / 11-Decision assessment | **HIGH** | Segregate `data/synthetic/`; author `Experimental_Research_Report.md`, `Engineering_Evidence_Register.md`, `Version_2_Engagement_Research.md`, Ground-Truth formulas, and 6-Gate / 11-Decision assessment | **RESOLVED** |
-| `AUD-010` | `docs/04_Architecture/diagrams/*.mmd` | Local machine lacks `mmdc` (`mermaid-cli`) and `dot` (Graphviz) for automated SVG/PNG export | **LOW** | Keep all 21 `.mmd` sources updated (incl. `06_database_er_diagram.mmd`) and record export limitation honestly without false claims | **OPEN (Tooling)** |
-
-## 4. Version 4.0 Re-audit Findings (`2026-12-12`)
-
-The repository contained 94 Markdown files, 21 Mermaid sources, 46 SQL table definitions, 38 OpenAPI paths and 41 operations when re-inventoried. These totals matched the prior report for that workspace state. The supplied folder is not a Git checkout, so repository commit history and working-tree status could not be verified. The revised schema now has 47 tables. The supplied internship-status PDF was treated only as a submission-status document; it was not used as an attendance source or imported into the repository.
-
-| Issue ID | Affected Document / Area | Existing Behaviour | Engineering Problem | Severity | Proposed Correction | Related Requirements | Resolution Status |
-| :--- | :--- | :--- | :--- | :---: | :--- | :--- | :--- |
-| `AUD-011` | `schema.sql`, enrollment design, student registry | Admission pathway was stored on section enrollment; readmission and original admission history were not modeled. | A readmission could overwrite or misstate a student's initial pathway; transfers and progress histories were not independently represented. | **CRITICAL** | Add append-only `student_admission_events`; keep section membership in effective-dated `enrollments`; specify progression and readmission behavior. | Student identity, lifecycle, historical attendance | **PARTIAL** — design/DDL and focused checks added; full suite/migration pending |
-| `AUD-012` | `schema.sql`, OpenAPI, FR-002, LLD | ECAP ID was mandatory; `sections.admission_batch` implied a single cohort; official institution ID was absent. | Unknown IDs could not stay unresolved and mixed-cohort sections were misrepresented. | **CRITICAL** | Make external IDs nullable until verified, add institutional ID, remove cohort from section, require provenance before mapping verification. | Secure roster import, no fabricated identifiers | **PARTIAL** — current DDL executed; OpenAPI validation and migration pending |
-| `AUD-013` | Applied ML/CV documentation | Feasibility note named model candidates and experiment ideas but did not specify a complete model/data/evaluation/lifecycle contract. | Candidate technology could be mistaken for a selected or measured classroom model; no leakage-resistant evaluation or controlled deployment design existed. | **HIGH** | Add model design, training/evaluation, ground truth, MLOps, and edge video-processing specifications. | Model research, CCTV, shadow pilot | **RESOLVED (documentation)**; institutional data/experiments remain blocked |
-| `AUD-014` | Individual verification | Anonymous occupancy and individual evidence were described across separate documents but lacked one authoritative verification workflow and event contract. | Aggregate observations could be misinterpreted as individual attendance proof. | **CRITICAL** | Add standalone presence verification specification with accessibility, source, review, failure and correction controls. | Attendance evidence and decision boundaries | **RESOLVED (documentation)**; method approval remains blocked |
-| `AUD-015` | `DOCUMENTATION_VALIDATION_REPORT.md`, OpenAPI, status claims | Prior PASS claims referred to the earlier 46-table schema and older OpenAPI YAML. | Historical results were being presented as validation of changed files. | **HIGH** | Distinguish historical EXP-D from current EXP-D2; execute current DDL, five focused checks and backup/restore; mark broader regression pending. | Evidence integrity | **PARTIAL** — current schema smoke check passed; full revalidation pending |
-| `AUD-016` | Roster and project baseline | Project brief supplies a provisional 63/6/1 enrollment classification and the internship PDF lists submission flags; the timetable names a 2023 batch while its effective date is in 2026. | No authorized institution roster or ECAP crosswalk establishes current cohort, academic level, pathway, readmission or official IDs. Internship status is not attendance or admission evidence. | **CRITICAL** | Add an institutional dependency and written question; verify only against an authorized roster and academic office records. | Real-data ingestion and pilot | **OPEN (Institutional evidence required)** |
-| `AUD-017` | `Technology_Compatibility_Report.md`, `Technology_Comparison_Matrix.md`, dependency references | Candidate versions and OS/CPU claims were grouped together and some wheel claims were stale; install tests were absent. | A published package release does not establish dependency resolution, platform support, model export, license compatibility or runtime behavior. | **HIGH** | Record package-level source checks and target versions; install and lock the full set on macOS ARM64 and Linux x86_64/ARM64; generate SBOM and review licenses before approval. | Dependency compatibility and reproducibility | **PARTIAL** — core upstream versions checked; complete lock/install/license verification pending |
-
-### Current validation boundary
-
-The former 47-table DDL, focused checks and backup/restore, and former OpenAPI parse are historical observations for artifacts subsequently removed. They cannot be replayed from the v5.0 workspace. The v5 baseline retains a proposed human-readable 47-entity data model, a 41-operation Markdown API inventory, and editable diagrams; none is implemented or database/API-schema validated. The project directory contains no application source tree.
-
-
-## 6. v5.0 Supersession Record
-
-The current documentation-only baseline supersedes earlier resolution entries where their associated generated artifacts were removed or prior validation no longer applies.
-
-| Area | v5.0 status | Current evidence | Remaining work |
-|---|---|---|---|
-| Database | Proposed human-readable model | 47 conceptual entities, 414 field definitions, 103 field references, natural-language integrity invariants, editable ER diagram | Review with data owner; implement and validate only after decisions/approval |
-| API | Proposed human-readable contract | 38 paths and 41 operations retained in Markdown; no OpenAPI YAML | Review all inputs, responses, permissions and error semantics against requirements; validate with implementation later |
-| SQL/migrations/tests | Removed | Former PostgreSQL results preserved as historical, non-replayable evidence in `research/Experimental_Research_Report.md` | Future implementation and complete regression under an approved plan |
-| Synthetic and sample records | Removed | No generated student/staff/timetable/attendance fixture files retained | Use authorized real data only under approved private controls; non-personal test procedure can be developed later |
-| Capacity/CV claims | Reframed as pending measurement | Workload models and proposed experiments have no execution result | Define workload/thresholds; obtain site authorization and measure |
-| Setup/backlog documents | Consolidated/deleted | Development roadmap, SDE, team responsibilities, and open questions retained | Assign decision owners and review phase gates |
-| Cross-document consistency | In review | Canonical domain specifications and link check | Complete final link/status scan and close remaining discrepancies |
-
-Historical gap IDs remain useful as a record of earlier audit needs. Their old resolution labels do not imply that the removed artifacts remain current or that current implementation readiness has been achieved.
+See [`PROJECT_STATE.md`](./PROJECT_STATE.md) and [`PLANS.md`](./PLANS.md) for blockers and sequenced work.
